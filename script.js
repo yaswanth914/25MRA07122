@@ -1,7 +1,6 @@
 const STORAGE_KEYS = {
   users: "everwell.users",
-  session: "everwell.session",
-  appointments: "everwell.appointments"
+  session: "everwell.session"
 };
 
 const services = [
@@ -22,6 +21,22 @@ const getStored = (key, fallback) => {
 
 const setStored = (key, value) => localStorage.setItem(key, JSON.stringify(value));
 const currentUser = () => getStored(STORAGE_KEYS.session, null);
+let appointments = [];
+
+async function hashPassword(password, salt = crypto.getRandomValues(new Uint8Array(16))) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, key, 256);
+  return {
+    salt: Array.from(salt, (byte) => byte.toString(16).padStart(2, "0")).join(""),
+    passwordHash: Array.from(new Uint8Array(bits), (byte) => byte.toString(16).padStart(2, "0")).join("")
+  };
+}
+
+async function verifyPassword(password, user) {
+  const salt = new Uint8Array(user.salt.match(/.{2}/g).map((byte) => Number.parseInt(byte, 16)));
+  return (await hashPassword(password, salt)).passwordHash === user.passwordHash;
+}
+
 const makeElement = (tag, className, text) => {
   const element = document.createElement(tag);
   if (className) element.className = className;
@@ -150,7 +165,7 @@ function renderAccount() {
   accountCard.append(signedIn);
 }
 
-function handleAccountSubmit(event) {
+async function handleAccountSubmit(event) {
   event.preventDefault();
   const form = event.currentTarget;
   const data = new FormData(form);
@@ -170,15 +185,16 @@ function handleAccountSubmit(event) {
       document.querySelector("#account-error").textContent = "An account with this email already exists. Please sign in.";
       return;
     }
-    user = { name, email, password };
+    user = { name, email, ...await hashPassword(password) };
     users.push(user);
     setStored(STORAGE_KEYS.users, users);
   } else {
-    user = users.find((item) => item.email === email && item.password === password);
-    if (!user) {
+    const account = users.find((item) => item.email === email);
+    if (!account || !await verifyPassword(password, account)) {
       document.querySelector("#account-error").textContent = "Those details don't match an account. Check them and try again.";
       return;
     }
+    user = account;
   }
   setStored(STORAGE_KEYS.session, { name: user.name, email: user.email });
   renderAccount();
@@ -204,7 +220,6 @@ function handleBooking(event) {
     return;
   }
   const service = services.find((item) => item.id === data.get("service"));
-  const appointments = getStored(STORAGE_KEYS.appointments, []);
   appointments.push({
     id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     email: user.email,
@@ -214,7 +229,6 @@ function handleBooking(event) {
     note: String(data.get("note")).trim(),
     status: "Requested"
   });
-  setStored(STORAGE_KEYS.appointments, appointments);
   form.reset();
   renderDoctors();
   message.textContent = "";
@@ -230,15 +244,15 @@ function renderAppointments() {
     list.append(makeElement("div", "appointment-empty", "Sign in to see and manage your appointments."));
     return;
   }
-  const appointments = getStored(STORAGE_KEYS.appointments, [])
+  const userAppointments = appointments
     .filter((appointment) => appointment.email === user.email)
     .sort((a, b) => new Date(a.date) - new Date(b.date));
-  if (!appointments.length) {
+  if (!userAppointments.length) {
     list.append(makeElement("div", "appointment-empty", "No appointments yet. When you book a visit, it will show up here."));
     return;
   }
 
-  appointments.forEach((appointment) => {
+  userAppointments.forEach((appointment) => {
     const date = new Date(appointment.date);
     const item = makeElement("article", "appointment-item");
     const dateTile = makeElement("div", "date-tile");
@@ -260,8 +274,7 @@ function renderAppointments() {
 }
 
 function cancelAppointment(id) {
-  const appointments = getStored(STORAGE_KEYS.appointments, []);
-  setStored(STORAGE_KEYS.appointments, appointments.filter((appointment) => appointment.id !== id));
+  appointments = appointments.filter((appointment) => appointment.id !== id);
   renderAppointments();
   showToast("Appointment removed from your list.");
 }

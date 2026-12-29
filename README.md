@@ -8,4 +8,4 @@ Open `index.html` in a modern browser, or serve this directory with any static f
 
 ## Demo account behavior
 
-This is a front-end demonstration. Account and appointment data is saved in the browser's `localStorage`; it is not sent to a server and is not suitable for real patient or authentication data. Use fictional information only. A production healthcare application needs secure server-side authentication, protected storage, and appropriate privacy safeguards.
+This is a front-end demonstration. Your account profile and a salted password hash are saved in the browser's `localStorage`; appointments are held only in the active page session and are cleared when you leave or reload. Nothing is sent to a server, and this is not suitable for real patient or authentication data. Use fictional information only. A production healthcare application needs secure server-side authentication, protected storage, and appropriate privacy safeguards.
