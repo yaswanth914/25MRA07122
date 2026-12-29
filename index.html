@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8f6">
+    <meta name="description" content="Explore healthcare services and manage your doctor appointments.">
+    <title>Everwell Health — Care, made simpler</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Everwell Health home">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span>everwell<span class="brand-light"> health</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#services">Our services</a>
+        <a href="#booking">Book a visit</a>
+        <a href="#appointments">My appointments</a>
+      </nav>
+      <a class="header-cta" href="#account" id="account-link">Get started <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR HEALTH, IN GOOD HANDS</p>
+          <h1>Care that fits<br>your <span>life.</span></h1>
+          <p class="hero-intro">Thoughtful healthcare, without the runaround. Find the right care and book a visit with a team that puts you first.</p>
+          <a class="button button-dark" href="#services">Explore our services <span aria-hidden="true">↓</span></a>
+          <div class="hero-note"><span class="avatar-stack" aria-hidden="true"><i>J</i><i>M</i><i>A</i></span><span>Care that feels a little more human.</span></div>
+        </div>
+        <div class="hero-art" role="img" aria-label="Illustration of a healthcare professional">
+          <div class="art-sun"></div>
+          <div class="art-card art-card-top"><span class="pulse-icon">⌁</span><span><b>Here for you</b><small>Every step of the way</small></span></div>
+          <div class="portrait">
+            <div class="portrait-hair"></div><div class="portrait-face"></div><div class="portrait-neck"></div>
+            <div class="portrait-body"></div><div class="portrait-coat"></div><div class="portrait-stethoscope"></div>
+          </div>
+          <div class="art-leaf leaf-one"></div><div class="art-leaf leaf-two"></div>
+          <div class="art-card art-card-bottom"><span class="check-icon">✓</span><span><b>Care, your way</b><small>Simple appointments</small></span></div>
+          <div class="art-caption">A little more care.<br>A lot more you.</div>
+        </div>
+      </section>
+
+      <section class="trust-strip" aria-label="Our care commitments">
+        <p>Care should feel good.</p><span>01 &nbsp; Personal, not clinical</span><span>02 &nbsp; Easy to access</span><span>03 &nbsp; Always here to help</span>
+      </section>
+
+      <section class="section services-section" id="services">
+        <div class="section-heading">
+          <div><p class="eyebrow">HOW WE CAN HELP</p><h2>Care for every<br>chapter of life.</h2></div>
+          <p>From a quick check-in to ongoing care, our team makes it easier to feel your best.</p>
+        </div>
+        <div class="service-grid" id="service-list"></div>
+      </section>
+
+      <section class="section appointment-section" id="booking">
+        <div class="booking-intro">
+          <p class="eyebrow">A GOOD PLACE TO START</p>
+          <h2>Let's get you<br>feeling better.</h2>
+          <p>Choose a service and a time that works for you. We'll take it from there.</p>
+          <div class="booking-aside"><span class="aside-icon">✳</span><span><b>Need help choosing?</b><small>Our care team is happy to help you find the right visit.</small></span></div>
+        </div>
+        <div class="booking-card">
+          <div class="card-heading"><span class="step-number">01</span><div><h3>Book an appointment</h3><p>Pick a service, provider and time.</p></div></div>
+          <form id="appointment-form">
+            <label for="service-select">What kind of care do you need?</label>
+            <select id="service-select" name="service" required></select>
+            <label for="doctor-select">Choose your provider</label>
+            <select id="doctor-select" name="doctor" required></select>
+            <div class="form-row">
+              <div><label for="appointment-date">Date &amp; time</label><input id="appointment-date" name="date" type="datetime-local" required></div>
+              <div><label for="appointment-note">Anything we should know? <span class="optional">(optional)</span></label><input id="appointment-note" name="note" type="text" maxlength="160" placeholder="A short note"></div>
+            </div>
+            <p class="form-message" id="booking-message" role="status"></p>
+            <button class="button button-dark button-full" type="submit">Request appointment <span aria-hidden="true">→</span></button>
+            <p class="form-footnote">Appointments are requests and will be confirmed by our care team.</p>
+          </form>
+        </div>
+      </section>
+
+      <section class="section account-section" id="account">
+        <div class="section-heading compact-heading">
+          <div><p class="eyebrow">YOUR PERSONAL SPACE</p><h2>Here when you<br>need us.</h2></div>
+          <p>Create an account or sign in to book and keep track of your visits.</p>
+        </div>
+        <div class="account-card" id="account-card"></div>
+      </section>
+
+      <section class="section appointments-section" id="appointments">
+        <div class="section-heading appointments-heading">
+          <div><p class="eyebrow">YOUR CARE, AT A GLANCE</p><h2>Appointments.</h2></div>
+          <p>Your upcoming visits, all in one place.</p>
+        </div>
+        <div id="appointment-list" class="appointment-list"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true">+</span><span>everwell<span class="brand-light"> health</span></span></a>
+      <p>Care that fits your life.</p>
+      <span>© <span id="current-year"></span> Everwell Health</span>
+    </footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
